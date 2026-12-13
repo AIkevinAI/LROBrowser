@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createLastroChatMapLinks } from '../scripts/lastro-chat-map-links.mjs';
@@ -7,6 +8,7 @@ import { installLastroNpcMapLinks, type NpcMapComponent, type NpcMapLinksApi } f
 import { installLastroAchievementLinks, type AchievementLinkComponent, type AchievementLinksApi } from '../scripts/lastro-achievement-links.mjs';
 import { createLastroWorldMapTeleport } from '../scripts/lastro-worldmap-teleport.mjs';
 import { createLastroVerifiedTeleportRequest } from '../scripts/lastro-teleport-request.mjs';
+import teleportCatalog from '../scripts/lastro-teleport-routes.json';
 import { setLastROInnerHTML } from '../src/runtime/lastro-trusted-dom.mjs';
 
 type Policy = () => boolean;
@@ -96,7 +98,7 @@ interface ToolsApi { teleport: Panel; showTeleport(): void; select(category: str
 const installTools = runInNewContext(readFileSync('scripts/lastro-tools-panels.mjs', 'utf8')
   .replaceAll('export function ', 'function ') + '\ninstallLastroToolsPanels;') as
   (tools: Panel, deps: Record<string, unknown>, css: string) => ToolsApi;
-function tools(policy?: Policy, approved = true) {
+function tools(policy?: Policy, approved = true, presets: Record<string, Record<string, unknown>> = {}) {
   const popup = prompts(), saved = vi.fn();
   const setTeleportConfirmationEnabled = vi.fn(async () => true);
   const preferences = { orders: {}, category: 'custom', save: saved,
@@ -112,13 +114,41 @@ function tools(policy?: Policy, approved = true) {
   };
   const api = installTools(component, { document, window, GUIComponent: Panel,
     UIManager: { addComponent: (value: Panel) => value }, setHtml: setLastROInnerHTML, normalizeRoute,
-    loadPreferences: () => preferences, getProfile: () => 5, getPresetRoutes: () => ({}),
+    loadPreferences: () => preferences, getProfile: () => 5, getPresetRoutes: () => presets,
     showPrompt: popup.showPrompt, requestRoute: (route: Route) => verified.request(route, { skipPreflight: true }), cancelPendingRoute: verified.cancelPending,
     setTeleportConfirmationEnabled,
     ...(policy ? { shouldConfirmTeleport: policy } : {}) }, '');
   cleanups.push(() => { api.deactivate(); verified.cancel(); });
   return { api, preferences, saved, preflight, navigation, setTeleportConfirmationEnabled, ...popup };
 }
+
+it('lists treasure sites separately from common places and finds both ant cave points in search', async () => {
+  const { TREASURE_HUNT_ROUTES } = await import(pathToFileURL('src/assistant/lro-assistant-features.mjs').href);
+  const f = tools(() => false, true, { custom: teleportCatalog.upstreamCustomRoutes, treasure: TREASURE_HUNT_ROUTES });
+  f.api.showTeleport();
+  const root = f.api.teleport.getRoot();
+
+  root.querySelector<HTMLButtonElement>('[data-custom-source="guide"]')!.click();
+  expect(root.querySelector('.lastro-route-list')?.textContent).toContain('首都中心');
+  expect(root.querySelector('.lastro-route-list')?.textContent).not.toContain('pay_fild11');
+
+  const treasureTab = root.querySelector<HTMLButtonElement>('[data-category="treasure"]')!;
+  expect(treasureTab.textContent).toBe('挖宝');
+  treasureTab.click();
+  expect(root.querySelectorAll('[data-route-category="treasure"]')).toHaveLength(18);
+
+  root.querySelector<HTMLButtonElement>('[data-category="search"]')!.click();
+  const search = root.querySelector<HTMLInputElement>('[data-search-routes]')!;
+  search.value = 'anthell02';
+  search.dispatchEvent(new Event('input'));
+  const results = [...root.querySelectorAll('[data-route-category="treasure"]')];
+  expect(results.map(row => row.querySelector('.lastro-route-location')?.textContent)).toEqual([
+    '挖宝 · anthell02 256,46', '挖宝 · anthell02 256,42',
+  ]);
+  results[1]!.querySelector<HTMLButtonElement>('.lastro-route-go')!.click();
+  await flush();
+  expect(f.navigation.request).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ outset: ['anthell02', 256, 42] }));
+});
 
 describe('teleport confirmation setting at every prompt owner', () => {
   it('keeps the default chat confirmation and sends only after the native-order Yes click', async () => {

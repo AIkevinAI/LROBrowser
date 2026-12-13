@@ -15,6 +15,7 @@ import { installLastroShortcutSettings } from './lastro-shortcut-settings.mjs';
 import { installLastroTeleportSettings } from './lastro-teleport-settings.mjs';
 import { normalizeRouteEntry } from '../vendor/v2/lastro-v1-migration.mjs';
 import presets from './lastro-teleport-routes.json' with { type: 'json' };
+import { TREASURE_HUNT_ROUTES } from '../src/assistant/lro-assistant-features.mjs';
 
 const runtime = await readFile('generated/runtime/Online.js', 'utf8');
 const shellCss = await readFile('src/styles.css', 'utf8');
@@ -377,7 +378,7 @@ const previewJs = [
   '// Generated offline fixture; native implementation with explicit preview services.',
   'const values = ' + JSON.stringify(values) + ';',
   'const manifest = ' + JSON.stringify(manifest) + ';',
-  'const routes = ' + JSON.stringify({ ...presets.profiles['5'], custom: presets.upstreamCustomRoutes }) + ';',
+  'const routes = ' + JSON.stringify({ ...presets.profiles['5'], treasure: TREASURE_HUNT_ROUTES, custom: presets.upstreamCustomRoutes }) + ';',
   'const nativeQuickRoutes = ' + JSON.stringify(JSON.parse(await readFile('test/fixtures/teleport-011-quick-routes.json', 'utf8')).routes) + ';',
   'const nativeToolsMethods = {' + Object.entries(nativeToolsMethods).map(([name, value]) => JSON.stringify(name) + ':' + value).join(',') + '};',
   'const toolsCss = ' + JSON.stringify(LASTRO_TOOLS_CSS) + ';',

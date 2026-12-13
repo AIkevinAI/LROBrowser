@@ -298959,13 +298959,6 @@ var init_LastROTools = __esmMin(() => {
         outset: ["prontera", 156, 117],
         path: [["prontera", 156, 117]],
       },
-      treasureHunt: {
-        group: "首都功能服务",
-        npc: "⭐挖宝任务",
-        desc: "赏金任务 · pay_fild11 125,175",
-        outset: ["pay_fild11", 125, 175],
-        path: [["pay_fild11", 125, 175]],
-      },
       event: {
         group: "首都功能服务",
         npc: "活动负责人",
