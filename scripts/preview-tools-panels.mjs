@@ -16,6 +16,7 @@ import { installLastroTeleportSettings } from './lastro-teleport-settings.mjs';
 import { normalizeRouteEntry } from '../vendor/v2/lastro-v1-migration.mjs';
 import presets from './lastro-teleport-routes.json' with { type: 'json' };
 import { TREASURE_HUNT_ROUTES } from '../src/assistant/lro-assistant-features.mjs';
+import { PARADISE_GROUP_QUICK_ROUTE, QUICK_TELEPORT_CAVE_ROUTES } from '../vendor/v2/lastro-quick-teleport-catalog.mjs';
 
 const runtime = await readFile('generated/runtime/Online.js', 'utf8');
 const shellCss = await readFile('src/styles.css', 'utf8');
@@ -23,12 +24,13 @@ const file = ts.createSourceFile('Online.js', runtime, ts.ScriptTarget.Latest, t
 const values = {}, functions = {}, nativeToolsMethods = {};
 const nativeMethodNames = new Set(['ensurePanelOpener', 'hidePanel', 'restorePanel', 'minimizePanel', 'collapseDetailedSettings', 'renderCompactStatus', 'renderAssistSkillList', 'applyState', 'renderQuickRoutes', 'loadQuickRoutes']);
 const wanted = new Set(['Common_default$1', 'WinPopup_default$1', 'WinPopup_default$2', 'LastROTools_default', 'GraphicsOption_default$1', 'GraphicsOption_default$2']);
-const wantedFunctions = new Set(['patchLastROToolsTemplate', 'activateLastROSettingsTab', 'showLastROSettingsView', 'showLastROMainView', '_popupPosition', '_createButton']);
-let scrollbarClass, toolsInit, promptMethod;
+const wantedFunctions = new Set(['patchLastROToolsTemplate', 'activateLastROSettingsTab', 'showLastROSettingsView', 'showLastROMainView', 'closeLastROQuickPlacePicker', '_popupPosition', '_createButton']);
+let scrollbarClass, toolsInit, promptMethod, nativeQuickRoutes;
 function visit(node) {
   if (ts.isBinaryExpression(node)) {
     if (wanted.has(node.left.getText(file)) && ts.isStringLiteral(node.right)) values[node.left.getText(file)] = node.right.text;
     if (node.left.getText(file) === 'LastROTools.init' && ts.isFunctionExpression(node.right)) toolsInit = node.right.getText(file);
+    if (node.left.getText(file) === 'LastROTools._defaultQuickRoutes') nativeQuickRoutes = node.right.getText(file);
     const method = node.left.getText(file).replace(/^LastROTools\./, '');
     if (node.left.getText(file).startsWith('LastROTools.') && nativeMethodNames.has(method) && ts.isFunctionExpression(node.right)) nativeToolsMethods[method] = node.right.getText(file);
   }
@@ -40,7 +42,7 @@ function visit(node) {
 visit(file);
 for (const name of wanted) if (!values[name]) throw new Error('Missing native string: ' + name);
 for (const name of wantedFunctions) if (!functions[name]) throw new Error('Missing native function: ' + name);
-if (!scrollbarClass || !toolsInit || !promptMethod) throw new Error('Missing actual scrollbar, tools init, or prompt');
+if (!scrollbarClass || !toolsInit || !promptMethod || !nativeQuickRoutes) throw new Error('Incomplete native panel preview source');
 values.toolsTemplate = runInNewContext('let LastROTools_default$1 = "";\n' + functions.patchLastROToolsTemplate + '\npatchLastROToolsTemplate(); LastROTools_default$1;', {});
 
 const directory = 'generated/tools-panels-assets';
@@ -233,6 +235,7 @@ function recordState(message) {
 tools.setStatus = function (message) { const status = this.getRoot()?.querySelector('.lastro-status'); if (status) status.textContent = message; recordState(message); };
 Object.assign(tools, nativeToolsMethods);
 tools._defaultQuickRoutes = nativeQuickRoutes;
+tools.lastroGuideForProfile = guide => guide;
 tools.populateSkillSelects = function () {
   for (const select of this.getRoot().querySelectorAll('[data-skill-select]')) {
     if (select.children.length) continue;
@@ -379,13 +382,16 @@ const previewJs = [
   'const values = ' + JSON.stringify(values) + ';',
   'const manifest = ' + JSON.stringify(manifest) + ';',
   'const routes = ' + JSON.stringify({ ...presets.profiles['5'], treasure: TREASURE_HUNT_ROUTES, custom: presets.upstreamCustomRoutes }) + ';',
-  'const nativeQuickRoutes = ' + JSON.stringify(JSON.parse(await readFile('test/fixtures/teleport-011-quick-routes.json', 'utf8')).routes) + ';',
+  'const LastROTeleportPresets = routes;',
+  'const PARADISE_GROUP_QUICK_ROUTE = ' + JSON.stringify(PARADISE_GROUP_QUICK_ROUTE) + ';',
+  'const QUICK_TELEPORT_CAVE_ROUTES = ' + JSON.stringify(QUICK_TELEPORT_CAVE_ROUTES) + ';',
+  'const nativeQuickRoutes = ' + nativeQuickRoutes + ';',
   'const nativeToolsMethods = {' + Object.entries(nativeToolsMethods).map(([name, value]) => JSON.stringify(name) + ':' + value).join(',') + '};',
   'const toolsCss = ' + JSON.stringify(LASTRO_TOOLS_CSS) + ';',
   'const ROUTE_FIELDS = ["npc", "desc", "outset", "path", "breakpoint", "position"];',
   normalizeRouteEntry.toString(), stubSource,
   'const ScrollBar = ' + scrollbarClass + ';',
-  functions.activateLastROSettingsTab, functions.showLastROSettingsView, functions.showLastROMainView,
+  functions.activateLastROSettingsTab, functions.showLastROSettingsView, functions.showLastROMainView, functions.closeLastROQuickPlacePicker,
   functions._popupPosition, functions._createButton,
   'const UIManager = { addComponent: component => { components.set(component.name, component); return component; }, getComponent: name => components.get(name), ' + promptMethod + ' };',
   'const toolsInit = ' + toolsInit + ';', installLastroToolsPanels.toString(), captureLastroShortcutEntry.toString(), installLastroShortcutEntry.toString(), installLastroShortcutSettings.toString(), installLastroTeleportSettings.toString(), setupSource,
