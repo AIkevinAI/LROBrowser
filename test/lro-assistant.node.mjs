@@ -308,17 +308,20 @@ function fixture() {
   return {dom,page,session,storage,members,bus,cleanup(){page.queueMicrotask(()=>page.close());globalThis.MutationObserver=original;}};
 }
 
-test('bounty travel lists all 15 treasure sites and sends each native teleport request once', () => {
+test('bounty travel lists all treasure sites and sends each native teleport request once', () => {
   const destinations = [
-    ['斐扬树林', 'pay_fild11', 118, 170],
-    ['斯芬克斯5层', 'in_sphinx5', 11, 120],
-    ['玩具分类场', 'xmas_dun02', 15, 30],
-    ['地下水道四层', 'prt_sewb4', 155, 143],
-    ['西边兽人村落', 'gef_fild14', 152, 124],
-    ['苏克拉特沙漠', 'moc_fild17', 324, 180],
+    ['斐扬森林', 'pay_fild11', 118, 170],
+    ['史芬克斯5层', 'in_sphinx5', 11, 120],
+    ['姜饼城原野', 'xmas_fild01', 187, 102],
+    ['玩具工厂2层', 'xmas_dun02', 12, 30],
+    ['下水道4层', 'prt_sewb4', 155, 143],
+    ['西边兽人部落', 'gef_fild14', 152, 124],
+    ['兽人地洞', 'orcsdun01', 99, 16],
+    ['苏克拉特沙漠17', 'moc_fild17', 324, 180],
     ['武陵道院', 'gon_dun03', 174, 255],
-    ['蚂蚁地狱密穴', 'anthell02', 256, 42],
-    ['妙勒尼山脉4', 'mjolnir_04', 48, 297],
+    ['蚂蚁地狱2层', 'anthell02', 256, 46],
+    ['蚂蚁洞挖宝', 'anthell02', 256, 42],
+    ['妙尼山脉4', 'mjolnir_04', 48, 297],
     ['吉芬地下2层', 'gef_dun01', 226, 247],
     ['吉芬地下3层', 'gef_dun02', 71, 144],
     ['沉船2', 'treasure02', 51, 145],
@@ -341,7 +344,7 @@ test('bounty travel lists all 15 treasure sites and sends each native teleport r
 
     const travel = app.bountyTravel;
     const body = travel.window.body;
-    assert.equal(body.querySelectorAll('[data-travel]').length, 39);
+    assert.equal(body.querySelectorAll('[data-travel]').length, 42);
     body.querySelector('[data-travel-tab="treasure"]').click();
     const panel = body.querySelector('[data-travel-panel="treasure"]');
     assert.equal(panel.hidden, false);
