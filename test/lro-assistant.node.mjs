@@ -308,20 +308,69 @@ function fixture() {
   return {dom,page,session,storage,members,bus,cleanup(){page.queueMicrotask(()=>page.close());globalThis.MutationObserver=original;}};
 }
 
-test('local bounty travel exposes 25 destinations and submits once using native packet fields',()=>{
- const f=fixture();try{
-  const sent=[];f.members.set('Network/NetworkManager',{sendPacket:p=>sent.push(p)});
-  f.members.set('Network/PacketStructure',{ZC:{},CZ:{PRIVATE_AIRSHIP_REQUEST:class {}}});
-  const app=createStandardAssistant({page:f.page,modules:f.members,storage:f.storage,subscribePackets:f.bus.subscribe});
-  app.gameplayVisible=true;app.setModuleEnabled('bountyEnabled',true);app.renderModuleManager();
-  app.shadow.querySelector('.bounty-travel-open').click();
-  assert.equal(app.bountyTravel.window.body.querySelectorAll('[data-travel]').length,25);
-  app.bountyTravel.request('treasure');app.bountyTravel.request('treasure');assert.equal(sent.length,1);
-  assert.deepEqual({...sent[0]},{mapname:'pay_fild11',x:111,y:174,type:1,itemid:14527});
-  f.members.get('Renderer/MapRenderer').currentMap='pay_fild11';f.session.Entity.position=[111,174];
-  app.bountyTravel.checkArrival();assert.equal(app.bountyTravel.pending,null);assert.equal(app.bountyTravel.status,'已到达');
-  assert.equal(typeof app.installUnidentifiedPickupNames,'undefined');assert.equal(app.quickCast,undefined);
- }finally{f.cleanup();}
+test('bounty travel lists all 15 treasure sites and sends each native teleport request once', () => {
+  const destinations = [
+    ['斐扬树林', 'pay_fild11', 118, 170],
+    ['斯芬克斯5层', 'in_sphinx5', 11, 120],
+    ['玩具分类场', 'xmas_dun02', 15, 30],
+    ['地下水道四层', 'prt_sewb4', 155, 143],
+    ['西边兽人村落', 'gef_fild14', 152, 124],
+    ['苏克拉特沙漠', 'moc_fild17', 324, 180],
+    ['武陵道院', 'gon_dun03', 174, 255],
+    ['蚂蚁地狱密穴', 'anthell02', 256, 42],
+    ['妙勒尼山脉4', 'mjolnir_04', 48, 297],
+    ['吉芬地下2层', 'gef_dun01', 226, 247],
+    ['吉芬地下3层', 'gef_dun02', 71, 144],
+    ['沉船2', 'treasure02', 51, 145],
+    ['古城地下公墓', 'gl_chyard', 226, 247],
+    ['古城地上2楼', 'gl_cas02', 190, 186],
+    ['废弃村落5层', 'pay_dun04', 60, 181],
+  ];
+  const f = fixture();
+  try {
+    let now = 0;
+    f.page.performance.now = () => now;
+    const sent = [];
+    f.members.set('Network/NetworkManager', { sendPacket: packet => sent.push(packet) });
+    f.members.set('Network/PacketStructure', { ZC: {}, CZ: { PRIVATE_AIRSHIP_REQUEST: class {} } });
+    const app = createStandardAssistant({ page: f.page, modules: f.members, storage: f.storage, subscribePackets: f.bus.subscribe });
+    app.gameplayVisible = true;
+    app.setModuleEnabled('bountyEnabled', true);
+    app.renderModuleManager();
+    app.shadow.querySelector('.bounty-travel-open').click();
+
+    const travel = app.bountyTravel;
+    const body = travel.window.body;
+    assert.equal(body.querySelectorAll('[data-travel]').length, 39);
+    body.querySelector('[data-travel-tab="treasure"]').click();
+    const panel = body.querySelector('[data-travel-panel="treasure"]');
+    assert.equal(panel.hidden, false);
+    const rows = panel.querySelectorAll('.travel-row');
+    assert.equal(rows.length, destinations.length);
+
+    for (const [index, [name, mapname, x, y]] of destinations.entries()) {
+      const row = rows[index];
+      assert.equal(row.querySelector('strong').textContent, name);
+      assert.equal(row.querySelector('.travel-coordinate').textContent, `${mapname}（${x}，${y}）`);
+
+      const button = row.querySelector('[data-travel]');
+      button.click();
+      travel.request(button.dataset.travel);
+      assert.equal(sent.length, index + 1, name);
+      assert.deepEqual({ ...sent[index] }, { mapname, x, y, type: 1, itemid: 14527 });
+
+      f.members.get('Renderer/MapRenderer').currentMap = mapname;
+      f.session.Entity.position = [x, y];
+      travel.checkArrival();
+      assert.equal(travel.pending, null);
+      assert.equal(button.textContent, '已到达');
+      now += 2000;
+    }
+    assert.equal(typeof app.installUnidentifiedPickupNames, 'undefined');
+    assert.equal(app.quickCast, undefined);
+  } finally {
+    f.cleanup();
+  }
 });
 
 test('two simultaneously opened windows save separate characters through pagehide in either order',async()=>{
