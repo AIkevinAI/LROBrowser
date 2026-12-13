@@ -300334,8 +300334,12 @@ var init_LastROTools = __esmMin(() => {
         (point) => Array.isArray(point) && isBlockedPresetMap(point[0]),
       );
     };
+    const presets = { ...this._defaultQuickRoutes };
+    if (typeof LastROTeleportPresets !== "undefined" && LastROTeleportPresets.treasure) {
+      presets.treasure = LastROTeleportPresets.treasure;
+    }
     this._quickRoutes = Object.fromEntries(
-      Object.entries(this._defaultQuickRoutes || {})
+      Object.entries(presets)
         .filter(([category]) => !isBlockedPresetMap(category))
         .map(([category, entries]) => [
           category,
@@ -300370,6 +300374,7 @@ var init_LastROTools = __esmMin(() => {
       guide: "常用地点",
       train: "洞穴传送",
       wild: "野外地图",
+      treasure: "挖宝",
       custom: "自定义传送",
     };
     for (const category of Object.keys(this._quickRoutes || {})) {
