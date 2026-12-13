@@ -7,7 +7,7 @@ import { monsterReference, targetTraitText, tinyMonsterLife, monsterPortrait } f
 import { roomElement, roomTitle, installShopCapture, styleShopMarker } from './lro-assistant-shop.mjs';
 import { componentRoot, componentVisible, containerItems, vendingRoot } from './lro-assistant-ui.mjs';
 import { createAssistantWindows } from './lro-assistant-windows.mjs';
-import { nativeCardData, nativeDeck, nativeCardSlot, trackNativeCardState, nativeDropRoot, openNativeAuthorMail } from './lro-assistant-features.mjs';
+import { nativeCardData, nativeDeck, nativeCardSlot, trackNativeCardState, nativeDropRoot, openNativeAuthorMail, TREASURE_HUNT_ROUTES } from './lro-assistant-features.mjs';
 import { referenceUrl } from './lro-reference-links.mjs';
 import { clientKnowledge, fillClientItemReference, showClientMonster } from './lro-client-knowledge.mjs';
 
@@ -3681,28 +3681,16 @@ export function createStandardAssistant({ page, modules, storage, subscribePacke
     const BOUNTY_TRAVEL_TABS = Object.freeze([
         ['bounty', '赏金NPC'], ['treasure', '挖宝'], ['find', '找人'], ['delivery', '送货']
     ].map(Object.freeze));
-    // Player-supplied coordinates and treasure map names. The other Chinese map
-    // labels were checked against world-data.json and QuestInfo.js (2026-10-11).
+    // Player-supplied coordinates. The other Chinese map labels were checked
+    // against world-data.json and QuestInfo.js (2026-10-11).
     const BOUNTY_TRAVEL_DESTINATIONS = Object.freeze([
         { id: 'bounty-prontera', group: 'bounty', title: '普隆德拉赏金NPC', map: 'prontera', mapLabel: '普隆德拉', x: 156, y: 116 },
         { id: 'bounty-payon', group: 'bounty', title: '斐扬赏金NPC', map: 'payon', mapLabel: '斐扬', x: 169, y: 107 },
         { id: 'bounty-geffen', group: 'bounty', title: '吉芬赏金NPC', map: 'geffen', mapLabel: '吉芬', x: 121, y: 73 },
         { id: 'bounty-morocc', group: 'bounty', title: '梦罗克赏金NPC', map: 'morocc', mapLabel: '梦罗克', x: 160, y: 99 },
-        { id: 'treasure-pay_fild11', group: 'treasure', title: '斐扬树林', map: 'pay_fild11', mapLabel: 'pay_fild11', x: 118, y: 170 },
-        { id: 'treasure-in_sphinx5', group: 'treasure', title: '斯芬克斯5层', map: 'in_sphinx5', mapLabel: 'in_sphinx5', x: 11, y: 120 },
-        { id: 'treasure-xmas_dun02', group: 'treasure', title: '玩具分类场', map: 'xmas_dun02', mapLabel: 'xmas_dun02', x: 15, y: 30 },
-        { id: 'treasure-prt_sewb4', group: 'treasure', title: '地下水道四层', map: 'prt_sewb4', mapLabel: 'prt_sewb4', x: 155, y: 143 },
-        { id: 'treasure-gef_fild14', group: 'treasure', title: '西边兽人村落', map: 'gef_fild14', mapLabel: 'gef_fild14', x: 152, y: 124 },
-        { id: 'treasure-moc_fild17', group: 'treasure', title: '苏克拉特沙漠', map: 'moc_fild17', mapLabel: 'moc_fild17', x: 324, y: 180 },
-        { id: 'treasure-gon_dun03', group: 'treasure', title: '武陵道院', map: 'gon_dun03', mapLabel: 'gon_dun03', x: 174, y: 255 },
-        { id: 'treasure-anthell02', group: 'treasure', title: '蚂蚁地狱密穴', map: 'anthell02', mapLabel: 'anthell02', x: 256, y: 42 },
-        { id: 'treasure-mjolnir_04', group: 'treasure', title: '妙勒尼山脉4', map: 'mjolnir_04', mapLabel: 'mjolnir_04', x: 48, y: 297 },
-        { id: 'treasure-gef_dun01', group: 'treasure', title: '吉芬地下2层', map: 'gef_dun01', mapLabel: 'gef_dun01', x: 226, y: 247 },
-        { id: 'treasure-gef_dun02', group: 'treasure', title: '吉芬地下3层', map: 'gef_dun02', mapLabel: 'gef_dun02', x: 71, y: 144 },
-        { id: 'treasure-treasure02', group: 'treasure', title: '沉船2', map: 'treasure02', mapLabel: 'treasure02', x: 51, y: 145 },
-        { id: 'treasure-gl_chyard', group: 'treasure', title: '古城地下公墓', map: 'gl_chyard', mapLabel: 'gl_chyard', x: 226, y: 247 },
-        { id: 'treasure-gl_cas02', group: 'treasure', title: '古城地上2楼', map: 'gl_cas02', mapLabel: 'gl_cas02', x: 190, y: 186 },
-        { id: 'treasure-pay_dun04', group: 'treasure', title: '废弃村落5层', map: 'pay_dun04', mapLabel: 'pay_dun04', x: 60, y: 181 },
+        ...Object.entries(TREASURE_HUNT_ROUTES).map(([id, { npc, outset: [map, x, y] }]) => ({
+            id: `treasure-${id}`, group: 'treasure', title: npc, map, mapLabel: map, x, y
+        })),
         { id: 'find-mermaid', group: 'find', title: '走失的美人鱼', map: 'comodo', mapLabel: '克魔岛', x: 87, y: 242 },
         { id: 'find-peco', group: 'find', title: '走失的大嘴鸟', map: 'geffen', mapLabel: '吉芬', x: 116, y: 201 },
         { id: 'find-hen', group: 'find', title: '走失的老母鸡', map: 'morocc', mapLabel: '梦罗克', x: 29, y: 158 },

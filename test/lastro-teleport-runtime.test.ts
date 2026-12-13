@@ -71,6 +71,16 @@ describe('prepared teleport runtime resource gate', () => {
     expect(runtime).toContain('setTeleportConfirmationEnabled: enabled => setLastroTeleportConfirmationEnabled(enabled)');
   });
 
+  it('packages the current treasure routes separately from upstream custom presets', () => {
+    const declaration = extractRuntimeNode(runtime, { kind: 'assignment', name: 'LastROTeleportPresets' });
+    const { treasure, upstreamCustomRoutes } = JSON.parse(declaration.slice(declaration.indexOf('=') + 1));
+    expect(Object.keys(treasure)).toHaveLength(18);
+    expect(treasure.pay_fild11).toMatchObject({ outset: ['pay_fild11', 118, 170] });
+    expect(treasure['anthell02-256-46']).toMatchObject({ outset: ['anthell02', 256, 46] });
+    expect(treasure.anthell02).toMatchObject({ outset: ['anthell02', 256, 42] });
+    expect(upstreamCustomRoutes).not.toHaveProperty('upstream:guide:treasureHunt');
+  });
+
   it('walks to an explicit quest point on the current map after resource approval without opening navigation UI', async () => {
     const f = fixture(); f.mapRenderer.currentMap = 'prontera.gat';
     expect(await f.api.request({ outset: ['prontera', 3, 3], path: [['prontera', 3, 3]], direct: true })).toBe('navigation');

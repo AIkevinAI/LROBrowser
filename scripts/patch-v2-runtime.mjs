@@ -48,6 +48,7 @@ import { patchRuntimeCardDeckHotkeys } from './lastro-card-deck-hotkeys.mjs';
 import { patchRuntimeCardCollection } from './lastro-card-collection.mjs';
 import { patchRuntimeQuests } from './lastro-quest-runtime.mjs';
 import teleportRoutes from './lastro-teleport-routes.json' with { type: 'json' };
+import { TREASURE_HUNT_ROUTES } from '../src/assistant/lro-assistant-features.mjs';
 import { createLastroTeleportNavigation } from './lastro-teleport-navigation.mjs';
 import { createLastroTeleportPreflight } from './lastro-teleport-preflight.mjs';
 import { createLastroVerifiedTeleportRequest } from './lastro-teleport-request.mjs';
@@ -1123,7 +1124,8 @@ export function patchRuntimeToolsPanels(source) {
     shouldConfirmTeleport: () => typeof getLastroTeleportConfirmationEnabled !== "function" || getLastroTeleportConfirmationEnabled(),
     getPresetRoutes: () => {
       const catalog = LastROTeleportPresets.profiles[Configs.get("clientVer", 0)];
-      return catalog ? { ...catalog, custom: { ...LastROTools.lastroFilterForProfile(LastROTeleportPresets.upstreamCustomRoutes), ...catalog.custom } } : {};
+      const { treasure } = LastROTeleportPresets;
+      return catalog ? { ...catalog, treasure, custom: { ...LastROTools.lastroFilterForProfile(LastROTeleportPresets.upstreamCustomRoutes), ...catalog.custom } } : { treasure };
     },
     getProfile: () => Configs.get("lastroNid", 0),
     getCurrentLocation: () => {
@@ -1157,7 +1159,7 @@ export function patchRuntimeToolsPanels(source) {
     { start: dragCancels[0].end, text: '\n  if (typeof LastROTools !== "undefined") LastROTools?._lastroPanels?.cancelRoute();' },
   ].sort((a, b) => b.start - a.start);
   for (const edit of edits) source = source.slice(0, edit.start) + edit.text + source.slice(edit.start);
-  return `const LastROTeleportPresets = ${JSON.stringify({ profiles: teleportRoutes.profiles, upstreamCustomRoutes: teleportRoutes.upstreamCustomRoutes })};\n` + patchNavigationPendingTargets(source);
+  return `const LastROTeleportPresets = ${JSON.stringify({ profiles: teleportRoutes.profiles, upstreamCustomRoutes: teleportRoutes.upstreamCustomRoutes, treasure: TREASURE_HUNT_ROUTES })};\n` + patchNavigationPendingTargets(source);
 }
 
 export function patchRuntimeShortcutSettings(source) {

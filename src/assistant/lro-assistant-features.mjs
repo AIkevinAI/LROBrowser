@@ -1,5 +1,30 @@
 import { componentRoot, componentVisible } from './lro-assistant-ui.mjs';
 
+// Current treasure destinations supplied by players, in menu order.
+export const TREASURE_HUNT_ROUTES = Object.fromEntries([
+  ['pay_fild11', '斐扬森林', ['pay_fild11', 118, 170]],
+  ['in_sphinx5', '史芬克斯5层', ['in_sphinx5', 11, 120]],
+  ['xmas_fild01', '姜饼城原野', ['xmas_fild01', 187, 102]],
+  ['xmas_dun02', '玩具工厂2层', ['xmas_dun02', 12, 30]],
+  ['prt_sewb4', '下水道4层', ['prt_sewb4', 155, 143]],
+  ['gef_fild14', '西边兽人部落', ['gef_fild14', 152, 124]],
+  ['orcsdun01', '兽人地洞', ['orcsdun01', 99, 16]],
+  ['moc_fild17', '苏克拉特沙漠17', ['moc_fild17', 324, 180]],
+  ['gon_dun03', '武陵道院', ['gon_dun03', 174, 255]],
+  ['anthell02-256-46', '蚂蚁地狱2层', ['anthell02', 256, 46]],
+  ['anthell02', '蚂蚁洞挖宝', ['anthell02', 256, 42]],
+  ['mjolnir_04', '妙尼山脉4', ['mjolnir_04', 48, 297]],
+  ['gef_dun01', '吉芬地下2层', ['gef_dun01', 226, 247]],
+  ['gef_dun02', '吉芬地下3层', ['gef_dun02', 71, 144]],
+  ['treasure02', '沉船2', ['treasure02', 51, 145]],
+  ['gl_chyard', '古城地下公墓', ['gl_chyard', 226, 247]],
+  ['gl_cas02', '古城地上2楼', ['gl_cas02', 190, 186]],
+  ['pay_dun04', '废弃村落5层', ['pay_dun04', 60, 181]],
+].map(([id, npc, outset]) => {
+  const [map, x, y] = outset;
+  return [id, { npc, desc: `${map} ${x},${y}`, outset, path: [outset] }];
+}));
+
 const receivedCards = new WeakMap();
 export function trackNativeCardState(modules, subscribePackets) {
   const type=modules.get('Network/PacketStructure')?.ZC?.CARDCONNECTION_RECHARGE_LIST;

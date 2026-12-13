@@ -33,7 +33,7 @@
       "wild": 13
     },
     "sourceRouteCount": 159,
-    "customRouteCount": 150,
+    "customRouteCount": 149,
     "npcCoordinateMappings": {
       "5": {
         "1": "guide:pronteraKafra",
@@ -61,9 +61,10 @@
       "guide:bounty",
       "guide:hoklian",
       "guide:mercenary",
-      "guide:pet"
+      "guide:pet",
+      "guide:treasureHunt"
     ],
-    "coordinatePolicy": "Use matching 0.1.11 service entry points for profile 5 outset; preserve existing indoor navigation paths and other server profiles. Keep all other upstream quick routes in custom."
+    "coordinatePolicy": "Use matching 0.1.11 service entry points for profile 5 outset; preserve existing indoor navigation paths and other server profiles. Replace the old treasure entry with the current treasure category. Keep the remaining upstream quick routes in custom."
   },
   "profiles": {
     "3": {
@@ -4783,25 +4784,6 @@
     }
   },
   "upstreamCustomRoutes": {
-    "upstream:guide:treasureHunt": {
-      "group": "首都功能服务",
-      "npc": "⭐挖宝任务",
-      "desc": "赏金任务 · pay_fild11 125,175",
-      "outset": [
-        "pay_fild11",
-        125,
-        175
-      ],
-      "path": [
-        [
-          "pay_fild11",
-          125,
-          175
-        ]
-      ],
-      "breakpoint": false,
-      "position": []
-    },
     "upstream:guide:pronteraCenter": {
       "group": "首都功能服务",
       "npc": "首都中央花坛",

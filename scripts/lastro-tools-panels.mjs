@@ -21,7 +21,7 @@ export function installLastroToolsPanels(tools, deps, css, presetRoutes = {}) {
     return value;
   }
   let preferences = readPreferences(), profile = deps.getProfile?.();
-  const categories = [['npc', 'NPC'], ['train', '练级'], ['money', '打钱'], ['challenge', '挑战'], ['instance', '副本'], ['boss', 'BOSS'], ['custom', '自定义'], ['search', '搜索']];
+  const categories = [['npc', 'NPC'], ['train', '练级'], ['money', '打钱'], ['challenge', '挑战'], ['instance', '副本'], ['boss', 'BOSS'], ['treasure', '挖宝'], ['custom', '自定义'], ['search', '搜索']];
   const customSources = [['guide', '常用地点'], ['train', '洞穴传送'], ['wild', '野外地图'], ['mine', '我的地点'], ['other', '其他地点']];
   let selected = categories.some(([id]) => id === preferences.category) ? preferences.category : 'npc';
   let root, list, status, dock, drag, resizing, scrollFrame, confirmation, requestGeneration = 0;
