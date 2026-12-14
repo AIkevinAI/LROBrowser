@@ -316,7 +316,7 @@ test('bounty travel lists all treasure sites and sends each native teleport requ
     ['玩具工厂2层', 'xmas_dun02', 12, 30],
     ['下水道4层', 'prt_sewb4', 155, 143],
     ['西边兽人部落', 'gef_fild14', 152, 124],
-    ['兽人地洞', 'orcsdun01', 99, 16],
+    ['兽人地洞', 'orcsdun01', 99, 164],
     ['苏克拉特沙漠17', 'moc_fild17', 324, 180],
     ['武陵道院', 'gon_dun03', 174, 255],
     ['蚂蚁地狱2层', 'anthell02', 256, 46],
@@ -327,7 +327,8 @@ test('bounty travel lists all treasure sites and sends each native teleport requ
     ['沉船2', 'treasure02', 51, 145],
     ['古城地下公墓', 'gl_chyard', 226, 247],
     ['古城地上2楼', 'gl_cas02', 190, 186],
-    ['废弃村落5层', 'pay_dun04', 60, 181],
+    ['金字塔4楼', 'moc_pryd04', 146, 106],
+    ['废村5楼', 'pay_dun04', 60, 181],
   ];
   const f = fixture();
   try {
@@ -344,7 +345,7 @@ test('bounty travel lists all treasure sites and sends each native teleport requ
 
     const travel = app.bountyTravel;
     const body = travel.window.body;
-    assert.equal(body.querySelectorAll('[data-travel]').length, 42);
+    assert.equal(body.querySelectorAll('[data-travel]').length, 43);
     body.querySelector('[data-travel-tab="treasure"]').click();
     const panel = body.querySelector('[data-travel-panel="treasure"]');
     assert.equal(panel.hidden, false);

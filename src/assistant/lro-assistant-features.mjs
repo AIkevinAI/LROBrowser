@@ -8,7 +8,7 @@ export const TREASURE_HUNT_ROUTES = Object.fromEntries([
   ['xmas_dun02', '玩具工厂2层', ['xmas_dun02', 12, 30]],
   ['prt_sewb4', '下水道4层', ['prt_sewb4', 155, 143]],
   ['gef_fild14', '西边兽人部落', ['gef_fild14', 152, 124]],
-  ['orcsdun01', '兽人地洞', ['orcsdun01', 99, 16]],
+  ['orcsdun01', '兽人地洞', ['orcsdun01', 99, 164]],
   ['moc_fild17', '苏克拉特沙漠17', ['moc_fild17', 324, 180]],
   ['gon_dun03', '武陵道院', ['gon_dun03', 174, 255]],
   ['anthell02-256-46', '蚂蚁地狱2层', ['anthell02', 256, 46]],
@@ -19,7 +19,8 @@ export const TREASURE_HUNT_ROUTES = Object.fromEntries([
   ['treasure02', '沉船2', ['treasure02', 51, 145]],
   ['gl_chyard', '古城地下公墓', ['gl_chyard', 226, 247]],
   ['gl_cas02', '古城地上2楼', ['gl_cas02', 190, 186]],
-  ['pay_dun04', '废弃村落5层', ['pay_dun04', 60, 181]],
+  ['moc_pryd04', '金字塔4楼', ['moc_pryd04', 146, 106]],
+  ['pay_dun04', '废村5楼', ['pay_dun04', 60, 181]],
 ].map(([id, npc, outset]) => {
   const [map, x, y] = outset;
   return [id, { npc, desc: `${map} ${x},${y}`, outset, path: [outset] }];

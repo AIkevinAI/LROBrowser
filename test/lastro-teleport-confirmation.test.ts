@@ -135,7 +135,7 @@ it('lists treasure sites separately from common places and finds both ant cave p
   const treasureTab = root.querySelector<HTMLButtonElement>('[data-category="treasure"]')!;
   expect(treasureTab.textContent).toBe('挖宝');
   treasureTab.click();
-  expect(root.querySelectorAll('[data-route-category="treasure"]')).toHaveLength(18);
+  expect(root.querySelectorAll('[data-route-category="treasure"]')).toHaveLength(19);
 
   root.querySelector<HTMLButtonElement>('[data-category="search"]')!.click();
   const search = root.querySelector<HTMLInputElement>('[data-search-routes]')!;

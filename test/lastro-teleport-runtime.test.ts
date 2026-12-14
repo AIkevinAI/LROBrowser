@@ -77,14 +77,14 @@ describe('prepared teleport runtime resource gate', () => {
 
   it('packages the current treasure routes separately from upstream custom presets', () => {
     const { treasure, upstreamCustomRoutes } = JSON.parse(presetDeclaration.slice(presetDeclaration.indexOf('=') + 1));
-    expect(Object.keys(treasure)).toHaveLength(18);
+    expect(Object.keys(treasure)).toHaveLength(19);
     expect(treasure.pay_fild11).toMatchObject({ outset: ['pay_fild11', 118, 170] });
     expect(treasure['anthell02-256-46']).toMatchObject({ outset: ['anthell02', 256, 46] });
     expect(treasure.anthell02).toMatchObject({ outset: ['anthell02', 256, 42] });
     expect(upstreamCustomRoutes).not.toHaveProperty('upstream:guide:treasureHunt');
   });
 
-  it('lets the default dark toolbox select the treasure category and go to either ant cave point', () => {
+  it('lets the default dark toolbox select the treasure category and go to the selected coordinates', () => {
     const { window } = new JSDOM();
     try {
       const requestRoute = vi.fn();
@@ -121,15 +121,16 @@ describe('prepared teleport runtime resource gate', () => {
       expect(category.querySelector('option[value="treasure"]')?.textContent).toBe('挖宝');
       category.value = 'treasure';
       category.dispatchEvent(new window.Event('change'));
-      expect(target.options).toHaveLength(18);
+      expect(target.options).toHaveLength(19);
       expect(target.textContent).toContain('斐扬森林 pay_fild11 118,170');
 
-      target.value = 'anthell02-256-46';
-      go.click();
-      target.value = 'anthell02';
-      go.click();
+      for (const id of ['anthell02-256-46', 'anthell02', 'orcsdun01', 'moc_pryd04']) {
+        target.value = id;
+        go.click();
+      }
       expect(requestRoute.mock.calls.map(([route]) => route.outset)).toEqual([
         ['anthell02', 256, 46], ['anthell02', 256, 42],
+        ['orcsdun01', 99, 164], ['moc_pryd04', 146, 106],
       ]);
     } finally {
       window.close();
