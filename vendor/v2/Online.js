@@ -203954,8 +203954,10 @@ var init_StrEffect = __esmMin(() => {
       const uniform = _program$19.uniform;
       const attribute = _program$19.attribute;
       let sizeScale = 1;
-      if (this.ownerEntity)
-        sizeScale = (this.ownerEntity.xSize + this.ownerEntity.ySize) / 2 / 5;
+      if (this.ownerEntity) {
+        const { _lastroBossSpriteSize, xSize, ySize } = this.ownerEntity;
+        sizeScale = (_lastroBossSpriteSize || (xSize + ySize) / 2) / 5;
+      }
       _bufferData[0] = animat.xy[0] * sizeScale;
       _bufferData[1] = animat.xy[4] * sizeScale;
       _bufferData[2] = 0;
@@ -279966,8 +279968,8 @@ function renderLayer(layer, spr, pal, size, pos, type, isBlendModeOne) {
   SpriteRenderer.size[1] = height;
   SpriteRenderer.offset[0] = layer.pos[0] + pos[0];
   SpriteRenderer.offset[1] = layer.pos[1] + pos[1];
-  SpriteRenderer.xSize = this.xSize;
-  SpriteRenderer.ySize = this.ySize;
+  SpriteRenderer.xSize = this._lastroBossSpriteSize || this.xSize;
+  SpriteRenderer.ySize = this._lastroBossSpriteSize || this.ySize;
   SpriteRenderer.image.texture = frame.texture;
   SpriteRenderer.render(isBlendModeOne);
 }
@@ -280050,8 +280052,8 @@ var init_EntityRender = __esmMin(() => {
     }
     return function _calculateBoundingRect(entity, matrix) {
       let tmp;
-      const fx = entity.xSize / 175;
-      const fy = entity.ySize / 175;
+      const fx = (entity._lastroBossSpriteSize || entity.xSize) / 175;
+      const fy = (entity._lastroBossSpriteSize || entity.ySize) / 175;
       size[0] = window.innerWidth * 0.5;
       size[1] = window.innerHeight * 0.5;
       const rect = entity.boundingRect;
@@ -281588,6 +281590,10 @@ var init_EntityAura = __esmMin(() => {
      * Show aura
      */
     load(effectManager) {
+      if (this.entity.objecttype === Entity.TYPE_MOB) {
+        if (this.isLoaded) this.remove(effectManager);
+        return;
+      }
       const server = Configs.getServer();
       /** @type {TAuraSettings} - merge server aura config with default settings */
       const settings =
@@ -303393,16 +303399,10 @@ function onEntitySpam(pkt) {
   if (entity.objecttype === Entity.TYPE_MOB && pkt.isBoss) {
     entity.mobtype = pkt.isBoss;
   }
-  if (entity.objecttype === Entity.TYPE_MOB) {
-    // Enlarge whitelisted mini-boss / MVP sprites so they stay clickable when
-    // surrounded by minions. xSize/ySize 5 is the base scale and also drives
-    // the picking rectangle. Only applied while at the base size so
-    // size-changing statuses and repeated entry packets are left alone.
-    const bossScale = getLastroBossScale(pkt.job);
-    if (bossScale && entity.xSize === 5 && entity.ySize === 5) {
-      entity.xSize = entity.ySize = 5 * bossScale;
-    }
-  }
+  // Use a separate sprite and picking size because effects can overwrite xSize/ySize.
+  entity._lastroBossSpriteSize = entity.objecttype === Entity.TYPE_MOB
+    ? 5 * getLastroBossScale(pkt.job ?? entity._job)
+    : 0;
   if (entity.GID in clanEmblems) {
     const clanId = clanEmblems[entity.GID];
     DB.loadClanEmblem(clanId, (image) => {
